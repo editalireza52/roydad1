@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>رویدادنما</title>
+<meta name="claude:search" content="تقویم رویدادها و وبینارهای آنلاین فارسی با چهار صفحه: خانه، تقویم، برگزارکنندگان و دربارهٔ ما. تقویم ماهانهٔ شمسی با فیلتر دسته و رایگان یا پولی، یادآور و ثبت رویداد. طراحی راست‌چین با رنگ‌های فیروزه‌ای و زرد، کارت‌های شناور و نور دنبال‌کنندهٔ ماوس. شعار: رویدادها را گم نکن.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Style: calendar-like, rounded, bright. Theme: deep teal + sun yellow. Each event category has its own colour. Layout: four hash-routed pages. */
+:root{
+  --bg:#eef8f8; --surface:#ffffff; --ink:#0b2a33; --muted:#53707a; --line:#d3e6e8;
+  --accent:#08797c; --accent-ink:#ffffff; --sun:#ffc933; --sun-ink:#3a2b00;
+  --band1:#05323a; --band2:#0a5963; --band-ink:#f2fbfb; --band-muted:#a9cfd3; --soft:#dff3f3;
+  --font:'Vazirmatn',Tahoma,'Segoe UI',sans-serif; color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#061a1f; --surface:#0d2a31; --ink:#e9f6f7; --muted:#97b9bf; --line:#1c4049;
+  --accent:#2dd4d0; --accent-ink:#04282b; --band1:#031a1f; --band2:#07434b; --soft:#12363d; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#061a1f; --surface:#0d2a31; --ink:#e9f6f7; --muted:#97b9bf; --line:#1c4049;
+  --accent:#2dd4d0; --accent-ink:#04282b; --band1:#031a1f; --band2:#07434b; --soft:#12363d; color-scheme:dark;}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.8;font-size:16px}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.35}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+.top{background:var(--band1);color:var(--band-ink);position:relative;z-index:5}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;line-height:1.3}
+.logo svg{width:38px;height:38px;flex:none}
+.logo b{display:block;font-weight:900;font-size:1.2rem}
+.logo small{display:block;font-size:.72rem;color:var(--band-muted)}
+.links{display:flex;gap:4px;overflow-x:auto;max-width:100%}
+.links a{text-decoration:none;padding:6px 14px;border-radius:999px;white-space:nowrap;color:var(--band-muted);font-weight:500}
+.links a:hover{color:var(--band-ink)}
+.links a[aria-current="page"]{background:var(--sun);color:var(--sun-ink);font-weight:800}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 18px;border-radius:12px;cursor:pointer;font-weight:500;min-height:44px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:800}
+.btn.sun{background:var(--sun);color:var(--sun-ink);border-color:var(--sun);font-weight:800}
+.page{display:none}
+.page.on{display:block}
+.eyebrow{color:var(--accent);font-weight:800;font-size:.9rem}
+.sec{padding:36px 0}
+.sec h2{font-size:clamp(1.35rem,3.8vw,1.9rem);margin-bottom:6px}
+.sec .lead{color:var(--muted);margin:0 0 18px;max-width:42em}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px}
+.card h3{font-size:1.05rem;margin-bottom:4px}
+.card p{margin:0;color:var(--muted);font-size:.95rem}
+.num{width:38px;height:38px;border-radius:12px;background:var(--sun);color:var(--sun-ink);display:grid;place-items:center;font-weight:900;margin-bottom:10px}
+</style>
+<header class="top">
+  <div class="wrap"><div class="nav">
+    <a class="logo" href="#home" aria-label="رویدادنما، صفحهٔ اصلی">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14b8b3"/><stop offset="1" stop-color="#08797c"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#lg)"/><rect x="8" y="10" width="24" height="22" rx="5" fill="#fff"/><path d="M8 15a5 5 0 0 1 5-5h14a5 5 0 0 1 5 5v2H8z" fill="#ffc933"/><circle cx="15" cy="7.5" r="2" fill="#fff"/><circle cx="25" cy="7.5" r="2" fill="#fff"/><circle cx="20" cy="25" r="3.6" fill="#08797c"/></svg>
+      <span><b>رویدادنما</b><small>توسط <span data-owner></span></small></span>
+    </a>
+    <nav class="links" aria-label="منوی اصلی">
+      <a href="#home" data-nav="home">خانه</a>
+      <a href="#calendar" data-nav="calendar">تقویم</a>
+      <a href="#organizers" data-nav="organizers">برگزارکنندگان</a>
+      <a href="#about" data-nav="about">دربارهٔ ما</a>
+    </nav>
+  </div></div>
+</header>
+
+<!-- ============ HOME ============ -->
+<style>
+.hero{background:linear-gradient(135deg,var(--band1),var(--band2));color:var(--band-ink);padding:30px 0 46px;position:relative;overflow:hidden;--mx:25%;--my:30%}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(460px circle at var(--mx) var(--my),rgba(255,201,51,.3),transparent 70%);pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.1fr .9fr;gap:24px;align-items:center}
+.hero h1{font-size:clamp(2.1rem,8vw,3.7rem);font-weight:900;line-height:1.25}
+.hero h1 em{font-style:normal;color:var(--sun)}
+.hero p{margin:12px 0 0;color:var(--band-muted);max-width:30em}
+.search{display:flex;gap:8px;margin-top:22px;background:var(--surface);padding:8px;border-radius:16px;max-width:540px}
+.search input{flex:1;min-width:0;border:0;background:transparent;padding:8px 10px;outline:none;color:var(--ink)}
+.stack{position:relative;height:290px}
+.stack .mini{position:absolute;width:min(300px,86%);background:var(--surface);color:var(--ink);border-radius:18px;padding:14px;display:flex;gap:12px;align-items:center;box-shadow:0 14px 34px rgba(0,0,0,.28);animation:float 6s ease-in-out infinite}
+.stack .mini:nth-child(1){top:0;inset-inline-start:0;--r:-3deg}
+.stack .mini:nth-child(2){top:96px;inset-inline-end:0;--r:2.5deg;animation-delay:-2s}
+.stack .mini:nth-child(3){top:192px;inset-inline-start:14px;--r:-1.5deg;animation-delay:-4s}
+@keyframes float{0%,100%{transform:translateY(0) rotate(var(--r))}50%{transform:translateY(-8px) rotate(var(--r))}}
+.mini b{display:block;font-size:.95rem;line-height:1.4}
+.mini small{color:var(--muted)}
+.stats{display:flex;gap:22px;margin-top:20px;flex-wrap:wrap;color:var(--band-muted);font-size:.9rem}
+.stats b{color:var(--band-ink);font-size:1.25rem;margin-inline-end:4px}
+.cats{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.catcard{border:0;cursor:pointer;text-align:start;border-radius:18px;padding:18px;color:#fff;font-weight:800;font-size:1.05rem;min-height:92px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .15s}
+.catcard:hover{transform:translateY(-3px)}
+.catcard small{font-weight:500;opacity:.92}
+.cta{background:linear-gradient(135deg,var(--band1),var(--band2));color:var(--band-ink);border-radius:22px;padding:26px;display:flex;gap:16px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.cta p{margin:4px 0 0;color:var(--band-muted)}
+@media (max-width:780px){.hero .wrap{grid-template-columns:1fr}.stack{height:280px}}
+</style>
+<main>
+<div class="page" id="p-home">
+  <section class="hero" id="hero"><div class="wrap">
+    <div>
+      <div class="eyebrow" style="color:var(--sun)">تقویم رویدادهای آنلاین فارسی</div>
+      <h1>رویدادها را <em>گم نکن</em></h1>
+      <p>وبینار، کارگاه و دورهٔ کوتاه آنلاین، همه در یک تقویم شمسی. فیلتر کن، یادآور بگذار و جا نمان.</p>
+      <form class="search" id="heroForm" role="search">
+        <input id="heroQ" type="search" placeholder="موضوع یا برگزارکننده، مثلاً هوش مصنوعی" aria-label="جستجوی رویداد">
+        <button class="btn sun" type="submit">جستجو</button>
+      </form>
+      <div class="stats">
+        <span><b id="stEv">۰</b>رویداد پیش‌رو</span>
+        <span><b id="stFree">۰</b>رایگان</span>
+        <span><b id="stHost">۰</b>برگزارکننده</span>
+      </div>
+    </div>
+    <div class="stack" id="stack" aria-hidden="true"></div>
+  </div></section>
+
+  <section class="sec"><div class="wrap">
+    <div class="eyebrow">پیش‌رو</div>
+    <h2>رویدادهای نزدیک</h2>
+    <div class="evlist" id="homeEv" style="margin-top:14px"></div>
+    <p style="margin-top:14px"><a class="btn primary" href="#calendar">دیدن تقویم کامل</a></p>
+  </div></section>
+
+  <section class="sec" style="padding-top:0"><div class="wrap">
+    <h2>چه موضوعی دوست داری؟</h2>
+    <div class="cats" id="homeCats" style="margin-top:14px"></div>
+  </div></section>
+
+  <section class="sec" style="padding-top:0"><div class="wrap">
+    <h2>چطور کار می‌کند؟</h2>
+    <div class="grid" style="margin-top:14px">
+      <div class="card"><div class="num">۱</div><h3>پیدا کن</h3><p>در تقویم ماهانه ببین هر روز چه رویدادی هست و با دسته و قیمت فیلتر کن.</p></div>
+      <div class="card"><div class="num">۲</div><h3>یادآور بگذار</h3><p>رویداد را ذخیره کن تا در فهرست «یادآورهای من» بماند.</p></div>
+      <div class="card"><div class="num">۳</div><h3>شرکت کن</h3><p>لینک رویداد را بردار و در زمان مقرر وارد شو.</p></div>
+    </div>
+  </div></section>
+
+  <section class="sec" style="padding-top:0"><div class="wrap">
+    <div class="cta">
+      <div><h2 style="font-size:1.4rem">رویداد داری؟</h2><p>در چند دقیقه ثبتش کن تا هزاران نفر ببینند.</p></div>
+      <a class="btn sun" href="#organizers">ثبت رویداد و تعرفه</a>
+    </div>
+  </div></section>
+</div>
+
+<!-- ============ CALENDAR ============ -->
+<style>
+.calpage{padding:24px 0 50px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.toolbar input[type=search]{flex:1;min-width:180px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 14px;cursor:pointer;font-size:.9rem;display:inline-flex;align-items:center;gap:6px}
+.chip i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:800}
+.layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;align-items:start}
+.cal{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:14px}
+.calhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.calhead h2{font-size:1.2rem}
+.nb{border:1px solid var(--line);background:var(--bg);width:40px;height:40px;border-radius:12px;cursor:pointer;font-size:1.1rem}
+.nb:hover{border-color:var(--accent)}
+.dow,.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.dow span{text-align:center;font-size:.8rem;color:var(--muted);padding:4px 0}
+.day{border:1px solid transparent;background:var(--bg);border-radius:12px;min-height:56px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:5px 2px;gap:4px;font-weight:500}
+.day:hover{border-color:var(--accent)}
+.day.blank{background:transparent;cursor:default;border:0}
+.day.today{border-color:var(--sun);box-shadow:inset 0 0 0 1px var(--sun)}
+.day.sel{background:var(--accent);color:var(--accent-ink);font-weight:800}
+.day.past{opacity:.5}
+.dots{display:flex;gap:3px;min-height:7px}
+.dots i{width:7px;height:7px;border-radius:50%}
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:.8rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:9px;height:9px;border-radius:50%}
+.sidehead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.sidehead h2{font-size:1.1rem}
+.linkbtn{background:none;border:0;color:var(--accent);cursor:pointer;font-weight:800;padding:0}
+.evlist{display:flex;flex-direction:column;gap:10px}
+.ev{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px 14px;display:grid;grid-template-columns:58px 1fr auto;gap:12px;align-items:center;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s}
+.ev:hover{transform:translateY(-2px);border-color:var(--accent);box-shadow:0 8px 20px rgba(5,50,58,.12)}
+.dateb{border-radius:14px;color:#fff;text-align:center;padding:6px 0;line-height:1.2}
+.dateb b{display:block;font-size:1.4rem;font-weight:900}
+.dateb small{font-size:.75rem}
+.ev h3{font-size:1rem}
+.host{color:var(--muted);font-size:.88rem}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tag{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:0 9px;font-size:.78rem;color:var(--muted)}
+.tag.free{background:#d9f7e8;border-color:transparent;color:#0b6b3f;font-weight:700}
+.tag.vip{background:var(--sun);border-color:transparent;color:var(--sun-ink);font-weight:800}
+.bell{border:0;background:none;cursor:pointer;font-size:1.3rem;padding:6px;line-height:1;color:var(--muted)}
+.bell[aria-pressed="true"]{color:var(--accent)}
+.empty{padding:34px 16px;text-align:center;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:18px}
+.note{font-size:.8rem;color:var(--muted);margin-top:14px}
+@media (max-width:860px){.layout{grid-template-columns:1fr}.day{min-height:50px}}
+</style>
+<div class="page" id="p-calendar">
+  <div class="wrap calpage">
+    <div class="toolbar">
+      <input id="q" type="search" placeholder="جستجوی رویداد یا برگزارکننده" aria-label="جستجو">
+      <button class="chip" id="freeBtn" type="button" aria-pressed="false">فقط رایگان</button>
+      <button class="chip" id="remBtn" type="button" aria-pressed="false">یادآورهای من <span id="remCount">۰</span></button>
+    </div>
+    <div class="chips" id="cats" role="group" aria-label="دسته‌بندی" style="margin-bottom:16px"></div>
+    <div class="layout">
+      <section class="cal" aria-label="تقویم">
+        <div class="calhead">
+          <button class="nb" id="nextM" type="button" aria-label="ماه بعد">›</button>
+          <h2 id="monthT"></h2>
+          <button class="nb" id="prevM" type="button" aria-label="ماه قبل">‹</button>
+        </div>
+        <div class="dow" aria-hidden="true"><span>ش</span><span>ی</span><span>د</span><span>س</span><span>چ</span><span>پ</span><span>ج</span></div>
+        <div class="days" id="days"></div>
+        <div class="legend" id="legend"></div>
+      </section>
+      <section aria-live="polite">
+        <div class="sidehead"><h2 id="listT"></h2><button class="linkbtn" id="clearDay" type="button" hidden>نمایش همهٔ روزها</button></div>
+        <div class="evlist" id="evlist"></div>
+        <p class="note">رویدادها و برگزارکننده‌های این صفحه نمونه و فرضی‌اند. تاریخ‌ها نسبت به امروز چیده شده‌اند.</p>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ORGANIZERS ============ -->
+<style>
+.price .amt{font-size:1.7rem;font-weight:900;margin:6px 0}
+.price .amt small{font-size:.85rem;font-weight:500;color:var(--muted)}
+.price ul{margin:8px 0 0;padding-inline-start:20px;color:var(--muted);font-size:.95rem}
+.price.pop{border:2px solid var(--sun);position:relative}
+.price .badge{position:absolute;top:-13px;inset-inline-start:16px;background:var(--sun);color:var(--sun-ink);font-size:.78rem;font-weight:800;padding:1px 12px;border-radius:999px}
+.form{display:grid;gap:12px;max-width:640px}
+.form label{font-size:.85rem;color:var(--muted);display:block;margin-bottom:3px}
+.form input,.form select,.form textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:480px){.row2{grid-template-columns:1fr}}
+</style>
+<div class="page" id="p-organizers">
+  <section class="sec"><div class="wrap">
+    <div class="eyebrow">برای برگزارکننده‌ها</div>
+    <h2>رویدادتان را جلوی مخاطب درست بگذارید</h2>
+    <p class="lead">شرکت‌کننده‌ها همیشه رایگان‌اند. درآمد ما از آگهی ویژه، بستهٔ ماهانه و بنر است. قیمت‌های زیر نمونه‌اند.</p>
+    <div class="grid" style="margin-top:24px">
+      <div class="card price"><h3>ثبت ساده</h3><div class="amt">رایگان <small>/ هر رویداد</small></div><ul><li>نمایش در تقویم</li><li>صفحهٔ جزئیات رویداد</li></ul></div>
+      <div class="card price pop"><span class="badge">پرفروش</span><h3>رویداد ویژه</h3><div class="amt">۴۹۰ هزار <small>تومان / رویداد</small></div><ul><li>بالای فهرست با نشان «ویژه»</li><li>نمایش در صفحهٔ اصلی</li></ul></div>
+      <div class="card price"><h3>بستهٔ ماهانه</h3><div class="amt">۱٫۹ میلیون <small>تومان / ماه</small></div><ul><li>رویداد ویژهٔ نامحدود</li><li>مناسب آموزشگاه و شرکت‌ها</li></ul></div>
+    </div>
+  </div></section>
+  <section class="sec" style="padding-top:0"><div class="wrap">
+    <h2>ثبت رویداد</h2>
+    <p class="lead">فرم را پر کنید تا رویداد در تقویم بنشیند. پرداخت در این نسخهٔ نمایشی وجود ندارد.</p>
+    <form class="form" id="postForm">
+      <div><label for="fTitle">عنوان رویداد</label><input id="fTitle" required maxlength="80" placeholder="مثلاً کارگاه آشنایی با هوش مصنوعی"></div>
+      <div><label for="fHost">برگزارکننده</label><input id="fHost" required maxlength="60"></div>
+      <div class="row2">
+        <div><label for="fCat">دسته</label><select id="fCat"></select></div>
+        <div><label for="fPlan">نوع ثبت</label><select id="fPlan"><option value="0">ساده</option><option value="1">ویژه</option></select></div>
+      </div>
+      <div class="row2">
+        <div><label for="fDate">تاریخ</label><input id="fDate" type="date" required></div>
+        <div><label for="fTime">ساعت</label><input id="fTime" type="time" required value="18:00"></div>
+      </div>
+      <div><label for="fPrice">قیمت (هزار تومان، صفر یعنی رایگان)</label><input id="fPrice" type="number" min="0" max="5000" value="0"></div>
+      <div><label for="fDesc">توضیح</label><textarea id="fDesc" rows="4" required maxlength="600"></textarea></div>
+      <button class="btn primary" type="submit">ثبت رویداد</button>
+    </form>
+  </div></section>
+</div>
+
+<!-- ============ ABOUT ============ -->
+<style>
+.prose{max-width:42em}
+.prose p{margin:0 0 12px;color:var(--muted)}
+.logobox{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,var(--band1),var(--band2));color:var(--band-ink);border-radius:18px;padding:18px;max-width:440px;margin-top:10px}
+.logobox svg{width:58px;height:58px;flex:none}
+.logobox b{font-size:1.4rem;display:block}
+.logobox small{color:var(--band-muted)}
+.slogan{font-size:1.5rem;font-weight:900;color:var(--accent);margin:6px 0 14px}
+</style>
+<div class="page" id="p-about">
+  <section class="sec"><div class="wrap prose">
+    <div class="eyebrow">دربارهٔ ما</div>
+    <h2>رویدادنما چیست؟</h2>
+    <div class="slogan">رویدادها را گم نکن</div>
+    <p>یک تقویم شمسی برای وبینارها، کارگاه‌ها و دوره‌های کوتاه آنلاین فارسی. هدف ما این است که شرکت‌کننده رویداد مناسبش را بدون گشتن در شبکه‌های اجتماعی پیدا کند و برگزارکننده مخاطب بگیرد.</p>
+  </div></section>
+
+  <section class="sec" style="padding-top:0"><div class="wrap prose">
+    <h2>لوگو</h2>
+    <p>تقویم نشانهٔ رویداد است و نقطهٔ وسطش یعنی «همین روز را گم نکن». نام سازنده زیر نام برند آمده است.</p>
+    <div class="logobox">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#0a9a9c"/><rect x="8" y="10" width="24" height="22" rx="5" fill="#fff"/><path d="M8 15a5 5 0 0 1 5-5h14a5 5 0 0 1 5 5v2H8z" fill="#ffc933"/><circle cx="15" cy="7.5" r="2" fill="#fff"/><circle cx="25" cy="7.5" r="2" fill="#fff"/><circle cx="20" cy="25" r="3.6" fill="#08797c"/></svg>
+      <div><b>رویدادنما</b><small>توسط <span data-owner></span></small></div>
+    </div>
+    <h2 style="margin-top:26px">استفادهٔ ما از هوش مصنوعی</h2>
+    <p>طراحی و کدنویسی این سایت با کمک هوش مصنوعی (Claude) انجام شده است. ایده، موضوع و تصمیم‌ها با صاحب پروژه است.</p>
+  </div></section>
+</div>
+</main>
+
+<style>
+.foot{background:var(--band1);color:var(--band-muted);padding:22px 0;margin-top:20px;font-size:.9rem}
+.foot .wrap{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.foot a{color:var(--band-muted)}
+.ov{position:fixed;inset:0;background:rgba(2,16,20,.65);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.ov.open{display:flex}
+.sheet{background:var(--surface);width:100%;max-width:640px;max-height:92%;overflow:auto;border-radius:22px 22px 0 0;padding:20px 18px 24px;position:relative}
+@media (min-width:700px){.ov{align-items:center}.sheet{border-radius:22px;max-height:88%}}
+.close{position:absolute;top:10px;inset-inline-start:10px;border:0;background:var(--bg);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:1.1rem}
+.sheet h2{font-size:1.3rem;margin-top:26px}
+.sheet h4{margin:16px 0 4px;font-size:.95rem}
+.sheet p{margin:4px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.toast{position:fixed;bottom:18px;inset-inline:16px;margin:auto;max-width:360px;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;text-align:center;display:none;z-index:30}
+.toast.show{display:block}
+</style>
+<footer class="foot"><div class="wrap">
+  <span>رویدادنما · رویدادها را گم نکن · طراحی و توسعه: <span data-owner></span></span>
+  <span><a href="#home">خانه</a> · <a href="#calendar">تقویم</a> · <a href="#organizers">برگزارکنندگان</a> · <a href="#about">دربارهٔ ما</a></span>
+</div></footer>
+<div class="ov" id="ovDetail" role="dialog" aria-modal="true" aria-labelledby="dTitle"><div class="sheet" id="detail"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+// نام سازنده را اینجا عوض کنید
+var OWNER='علیرضا زارعی';
+var CATS=[
+ {n:'فناوری و هوش مصنوعی',c:'#2f6df6'},
+ {n:'هنر و طراحی',c:'#d6317f'},
+ {n:'کسب‌وکار و بازاریابی',c:'#d97706'},
+ {n:'آموزش و زبان',c:'#0f9d76'},
+ {n:'ذهن و سلامت',c:'#7c4ddb'}];
+var MONTHS=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+var WD=['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'];
+var fa=function(n){return Number(n).toLocaleString('fa-IR')};
+var $=function(i){return document.getElementById(i)};
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+document.querySelectorAll('[data-owner]').forEach(function(e){e.textContent=OWNER});
+/* Jalali helpers */
+var PF=new Intl.DateTimeFormat('fa-IR-u-ca-persian-nu-latn',{year:'numeric',month:'numeric',day:'numeric'});
+function jal(d){var o={};PF.formatToParts(d).forEach(function(p){if(p.type==='year'||p.type==='relatedYear')o.y=+p.value;if(p.type==='month')o.m=+p.value;if(p.type==='day')o.d=+p.value});return o}
+function addDays(d,n){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);return x}
+function key(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+var today=new Date();today=new Date(today.getFullYear(),today.getMonth(),today.getDate());
+function monthStart(d){var x=new Date(d);while(jal(x).d>1)x=addDays(x,-1);return x}
+function dlabel(d){var j=jal(d);return WD[d.getDay()]+' '+fa(j.d)+' '+MONTHS[j.m-1]}
+/* data */
+var EV=[
+{id:1,t:'کارگاه ساخت دستیار هوشمند برای کسب‌وکار کوچک',host:'انجمن فناوران',cat:0,off:0,time:'20:00',price:0,dur:'۹۰ دقیقه',desc:'در این کارگاه یاد می‌گیرید چطور با ابزارهای هوش مصنوعی به پیام‌های مشتری جواب بدهید و محتوا بسازید.',feat:1},
+{id:2,t:'وبینار اصول طراحی رابط کاربری',host:'استودیو پیکسل',cat:1,off:1,time:'18:30',price:0,dur:'۶۰ دقیقه',desc:'مرور اصول چیدمان، رنگ و تایپوگرافی با مثال‌های واقعی از اپ‌های فارسی.'},
+{id:3,t:'سئو از صفر برای صاحبان سایت',host:'آکادمی رشد',cat:2,off:2,time:'19:00',price:150,dur:'۲ ساعت',desc:'آموزش کلمهٔ کلیدی، ساختار صفحه و خطاهای رایج که رتبه را پایین می‌آورند.'},
+{id:4,t:'مکالمهٔ انگلیسی برای مصاحبهٔ کاری',host:'زبان‌گاه',cat:3,off:3,time:'17:00',price:0,dur:'۷۵ دقیقه',desc:'تمرین جمله‌های کلیدی مصاحبه و شبیه‌سازی چند سؤال پرتکرار.'},
+{id:5,t:'مدیریت استرس پیش از امتحان',host:'مرکز آرامش',cat:4,off:4,time:'21:00',price:0,dur:'۶۰ دقیقه',desc:'تمرین‌های ساده تنفس و برنامه‌ریزی برای شب‌های امتحان.'},
+{id:6,t:'مقدمهٔ تحلیل داده با اکسل',host:'داده‌یار',cat:0,off:6,time:'18:00',price:90,dur:'۲ ساعت',desc:'جدول محوری، نمودار و فرمول‌های پرکاربرد با یک پروژهٔ کوچک.'},
+{id:7,t:'ایلاستریشن دیجیتال برای مبتدی‌ها',host:'کارگاه رنگ',cat:1,off:7,time:'16:00',price:200,dur:'۳ ساعت',desc:'از طراحی اسکچ تا رنگ‌آمیزی در یک تبلت. ابزار لازم معرفی می‌شود.',feat:1},
+{id:8,t:'نوشتن پیشنهاد فروش که جواب می‌دهد',host:'باشگاه فروش',cat:2,off:9,time:'19:30',price:0,dur:'۹۰ دقیقه',desc:'ساختار یک پروپوزال کوتاه و نمونه‌های قبل و بعد.'},
+{id:9,t:'یادگیری آیلتس در سی روز',host:'زبان‌گاه',cat:3,off:11,time:'18:00',price:250,dur:'۲ ساعت',desc:'برنامهٔ روزانه، منابع رایگان و تکنیک‌های هر چهار بخش آزمون.'},
+{id:10,t:'ذهن‌آگاهی در محیط کار',host:'مرکز آرامش',cat:4,off:13,time:'20:00',price:0,dur:'۶۰ دقیقه',desc:'تمرین‌های کوتاه برای تمرکز بیشتر و خستگی کمتر سر کار.'},
+{id:11,t:'مبانی امنیت حساب‌های آنلاین',host:'انجمن فناوران',cat:0,off:15,time:'19:00',price:0,dur:'۷۵ دقیقه',desc:'رمز قوی، تأیید دومرحله‌ای و تشخیص پیام‌های فریبنده.'},
+{id:12,t:'برندسازی شخصی برای فریلنسرها',host:'استودیو پیکسل',cat:2,off:18,time:'18:00',price:120,dur:'۲ ساعت',desc:'ساخت یک پروفایل حرفه‌ای که مشتری را جذب می‌کند.'},
+{id:13,t:'عکاسی موبایلی حرفه‌ای',host:'کارگاه رنگ',cat:1,off:22,time:'17:30',price:80,dur:'۲ ساعت',desc:'نور، ترکیب‌بندی و ویرایش سریع برای عکس محصول و پرتره.'},
+{id:14,t:'تنظیم هدف و برنامهٔ سال جدید',host:'باشگاه فروش',cat:3,off:28,time:'20:00',price:0,dur:'۹۰ دقیقه',desc:'یک روش ساده برای هدف‌گذاری سه‌ماهه و پیگیری آن.'}
+];
+EV.forEach(function(e){e.date=addDays(today,e.off)});
+var state={cat:-1,q:'',free:false,rem:false,sel:null,view:monthStart(today)};
+var saved=[];
+try{saved=JSON.parse(localStorage.getItem('rn-saved')||'[]')}catch(e){}
+function persist(){try{localStorage.setItem('rn-saved',JSON.stringify(saved))}catch(e){}}
+function price(e){return e.price?fa(e.price)+' هزار تومان':'رایگان'}
+function evCard(e){
+  var on=saved.indexOf(e.id)>=0,j=jal(e.date);
+  return '<div class="ev" data-id="'+e.id+'" tabindex="0" role="button" aria-label="'+esc(e.t)+'">'+
+    '<div class="dateb" style="background:'+CATS[e.cat].c+'"><b>'+fa(j.d)+'</b><small>'+MONTHS[j.m-1]+'</small></div>'+
+    '<div><h3>'+esc(e.t)+'</h3><div class="host">'+esc(e.host)+'</div>'+
+    '<div class="meta"><span class="tag">'+WD[e.date.getDay()]+' · '+fa(e.time)+'</span><span class="tag">'+esc(CATS[e.cat].n)+'</span><span class="tag'+(e.price?'':' free')+'">'+price(e)+'</span>'+(e.feat?'<span class="tag vip">ویژه</span>':'')+'</div></div>'+
+    '<button class="bell" type="button" data-bell="'+e.id+'" aria-pressed="'+on+'" aria-label="یادآور">'+(on?'🔔':'🔕')+'</button></div>'}
+function filtered(){
+  var q=state.q.trim().toLowerCase();
+  return EV.filter(function(e){
+    if(state.cat>-1&&e.cat!==state.cat)return false;
+    if(state.free&&e.price)return false;
+    if(state.rem&&saved.indexOf(e.id)<0)return false;
+    if(q&&(e.t+' '+e.host+' '+e.desc+' '+CATS[e.cat].n).toLowerCase().indexOf(q)<0)return false;
+    return true}).sort(function(a,b){return a.date-b.date||(b.feat||0)-(a.feat||0)})}
+function renderCats(){
+  var h='<button type="button" class="chip" data-c="-1" aria-pressed="'+(state.cat===-1)+'">همه</button>';
+  CATS.forEach(function(c,i){h+='<button type="button" class="chip" data-c="'+i+'" aria-pressed="'+(state.cat===i)+'"><i style="background:'+c.c+'"></i>'+esc(c.n)+'</button>'});
+  $('cats').innerHTML=h;
+  $('legend').innerHTML=CATS.map(function(c){return '<span><i style="background:'+c.c+'"></i>'+esc(c.n)+'</span>'}).join('')}
+function renderCal(){
+  var list=filtered(),by={};
+  list.forEach(function(e){var k=key(e.date);(by[k]=by[k]||[]).push(e)});
+  var s=state.view,jm=jal(s),h='';
+  $('monthT').textContent=MONTHS[jm.m-1]+' '+fa(jm.y);
+  for(var i=0;i<(s.getDay()+1)%7;i++)h+='<div class="day blank"></div>';
+  var d=new Date(s);
+  while(jal(d).m===jm.m){
+    var k=key(d),evs=by[k]||[],cls='day'+(k===key(today)?' today':'')+(state.sel===k?' sel':'')+(d<today?' past':'');
+    var dots=evs.slice(0,3).map(function(e){return '<i style="background:'+(state.sel===k?'#fff':CATS[e.cat].c)+'"></i>'}).join('');
+    h+='<button type="button" class="'+cls+'" data-day="'+k+'" aria-label="'+esc(dlabel(d))+(evs.length?'، '+fa(evs.length)+' رویداد':'')+'"><span>'+fa(jal(d).d)+'</span><span class="dots">'+dots+'</span></button>';
+    d=addDays(d,1)}
+  $('days').innerHTML=h;
+  var items,title;
+  if(state.sel){items=by[state.sel]||[];var p=state.sel.split('-');title='رویدادهای '+dlabel(new Date(+p[0],+p[1]-1,+p[2]))}
+  else{items=list.filter(function(e){return e.date>=today});title='رویدادهای پیش‌رو'}
+  $('listT').textContent=title+' ('+fa(items.length)+')';
+  $('clearDay').hidden=!state.sel;
+  $('evlist').innerHTML=items.length?items.map(evCard).join(''):'<div class="empty">رویدادی با این فیلترها پیدا نشد. فیلترها را کم کنید یا روز دیگری را انتخاب کنید.</div>';
+  $('remCount').textContent=fa(saved.length)}
+function renderHome(){
+  var up=EV.filter(function(e){return e.date>=today}).sort(function(a,b){return a.date-b.date});
+  $('homeEv').innerHTML=up.slice(0,4).map(evCard).join('');
+  $('stack').innerHTML=up.slice(0,3).map(function(e){var j=jal(e.date);
+    return '<div class="mini"><div class="dateb" style="background:'+CATS[e.cat].c+';min-width:52px"><b>'+fa(j.d)+'</b><small>'+MONTHS[j.m-1]+'</small></div><div><b>'+esc(e.t)+'</b><small>'+esc(e.host)+' · '+fa(e.time)+'</small></div></div>'}).join('');
+  var hosts={};EV.forEach(function(e){hosts[e.host]=1});
+  $('stEv').textContent=fa(up.length);$('stFree').textContent=fa(up.filter(function(e){return !e.price}).length);$('stHost').textContent=fa(Object.keys(hosts).length);
+  $('homeCats').innerHTML=CATS.map(function(c,i){var n=up.filter(function(e){return e.cat===i}).length;
+    return '<button class="catcard" type="button" data-go="'+i+'" style="background:'+c.c+'">'+esc(c.n)+'<small>'+fa(n)+' رویداد</small></button>'}).join('')}
+function renderAll(){renderCal();renderHome()}
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove('show')},2200)}
+var lastFocus=null;
+function openOv(id){lastFocus=document.activeElement;$(id).classList.add('open');var f=$(id).querySelector('button');if(f)f.focus()}
+function closeOv(){document.querySelectorAll('.ov.open').forEach(function(o){o.classList.remove('open')});if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+function openDetail(id){
+  var e=EV.filter(function(x){return x.id===id})[0];if(!e)return;
+  var on=saved.indexOf(id)>=0;
+  $('detail').innerHTML='<button class="close" type="button" data-close aria-label="بستن">✕</button>'+
+    '<h2 id="dTitle">'+esc(e.t)+'</h2><div class="host">'+esc(e.host)+'</div>'+
+    '<div class="meta"><span class="tag">'+dlabel(e.date)+'</span><span class="tag">ساعت '+fa(e.time)+'</span><span class="tag">'+esc(e.dur)+'</span><span class="tag">'+esc(CATS[e.cat].n)+'</span><span class="tag'+(e.price?'':' free')+'">'+price(e)+'</span></div>'+
+    '<h4>دربارهٔ این رویداد</h4><p>'+esc(e.desc)+'</p>'+
+    '<h4>لینک شرکت</h4><p dir="ltr" style="text-align:right">https://rooydadnama.example/e/'+e.id+'</p>'+
+    '<div class="row"><button class="btn primary" type="button" data-bell="'+e.id+'">'+(on?'حذف یادآور':'یادآوری من')+'</button><button class="btn" type="button" data-copy="https://rooydadnama.example/e/'+e.id+'">کپی لینک</button></div>';
+  openOv('ovDetail')}
+var PAGES=['home','calendar','organizers','about'];
+function route(){
+  var h=(location.hash||'#home').slice(1);if(PAGES.indexOf(h)<0)h='home';
+  PAGES.forEach(function(p){$('p-'+p).classList.toggle('on',p===h)});
+  document.querySelectorAll('[data-nav]').forEach(function(a){if(a.getAttribute('data-nav')===h)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  window.scrollTo(0,0)}
+window.addEventListener('hashchange',route);
+document.addEventListener('click',function(ev){
+  var t=ev.target,x;
+  if((x=t.closest('[data-c]'))){state.cat=+x.getAttribute('data-c');state.sel=null;renderCats();renderCal();return}
+  if((x=t.closest('[data-go]'))){state.cat=+x.getAttribute('data-go');state.sel=null;renderCats();renderCal();location.hash='calendar';return}
+  if((x=t.closest('[data-day]'))){var k=x.getAttribute('data-day');state.sel=state.sel===k?null:k;renderCal();return}
+  if((x=t.closest('[data-bell]'))){ev.stopPropagation();var id=+x.getAttribute('data-bell'),i=saved.indexOf(id);
+    if(i>=0){saved.splice(i,1);toast('یادآور حذف شد')}else{saved.push(id);toast('یادآور گذاشته شد')}
+    persist();renderAll();if($('ovDetail').classList.contains('open'))openDetail(id);return}
+  if((x=t.closest('[data-copy]'))){var v=x.getAttribute('data-copy');
+    try{navigator.clipboard.writeText(v).then(function(){toast('لینک کپی شد')},function(){toast('کپی نشد. لینک را دستی بنویسید.')})}catch(e){toast('کپی نشد. لینک را دستی بنویسید.')}return}
+  if(t.closest('[data-close]')||t.classList.contains('ov')){closeOv();return}
+  if((x=t.closest('.ev'))){openDetail(+x.getAttribute('data-id'))}
+});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape')closeOv();
+  if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('ev')){e.preventDefault();openDetail(+e.target.getAttribute('data-id'))}
+});
+$('nextM').addEventListener('click',function(){state.view=monthStart(addDays(state.view,32));state.sel=null;renderCal()});
+$('prevM').addEventListener('click',function(){state.view=monthStart(addDays(state.view,-1));state.sel=null;renderCal()});
+$('clearDay').addEventListener('click',function(){state.sel=null;renderCal()});
+$('q').addEventListener('input',function(){state.q=this.value;state.sel=null;renderCal()});
+$('freeBtn').addEventListener('click',function(){state.free=!state.free;this.setAttribute('aria-pressed',state.free);renderCal()});
+$('remBtn').addEventListener('click',function(){state.rem=!state.rem;this.setAttribute('aria-pressed',state.rem);renderCal()});
+$('heroForm').addEventListener('submit',function(e){e.preventDefault();state.q=$('heroQ').value;$('q').value=state.q;state.sel=null;renderCal();location.hash='calendar'});
+var hero=$('hero');
+hero.addEventListener('pointermove',function(e){var r=hero.getBoundingClientRect();hero.style.setProperty('--mx',((e.clientX-r.left)/r.width*100)+'%');hero.style.setProperty('--my',((e.clientY-r.top)/r.height*100)+'%')});
+$('fCat').innerHTML=CATS.map(function(c,i){return '<option value="'+i+'">'+esc(c.n)+'</option>'}).join('');
+$('postForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var p=$('fDate').value.split('-'),dt=p.length===3?new Date(+p[0],+p[1]-1,+p[2]):addDays(today,1);
+  if(isNaN(dt)||dt<today)dt=addDays(today,1);
+  var maxId=EV.reduce(function(m,x){return Math.max(m,x.id)},0);
+  EV.push({id:maxId+1,t:$('fTitle').value.trim(),host:$('fHost').value.trim(),cat:+$('fCat').value,off:0,date:dt,time:$('fTime').value||'18:00',price:+$('fPrice').value||0,dur:'۶۰ دقیقه',desc:$('fDesc').value.trim(),feat:+$('fPlan').value});
+  this.reset();$('fTime').value='18:00';$('fPrice').value=0;
+  state.cat=-1;state.q='';state.free=false;state.rem=false;state.sel=key(dt);state.view=monthStart(dt);
+  $('q').value='';$('freeBtn').setAttribute('aria-pressed','false');$('remBtn').setAttribute('aria-pressed','false');
+  renderCats();renderAll();toast('رویداد ثبت شد');location.hash='calendar'});
+renderCats();renderAll();route();
+</script>
+</body>
+</html>
